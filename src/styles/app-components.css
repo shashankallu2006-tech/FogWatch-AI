@@ -85,6 +85,36 @@
 .risk-explanation { display: flex; align-items: flex-start; gap: 6px; color: var(--fw-text-secondary); font-size: 8px; line-height: 1.45; padding-top: 8px; border-top: 1px solid var(--fw-border-soft); }
 .risk-explanation svg { flex: none; color: var(--fw-risk-high); }
 .risk-unknown { color: var(--fw-text-muted); background: var(--fw-surface-tint); }
+.state-weather-panel { margin-top: 16px; overflow: hidden; }
+.state-weather-heading { align-items: flex-start; gap: 12px; }
+.state-weather-heading p { color: var(--fw-text-muted); font-size: 10px; margin: 5px 0 0; }
+.state-refresh { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; border: 1px solid var(--fw-border-soft); border-radius: 8px; padding: 0 11px; background: var(--fw-surface-raised); color: var(--fw-text); font-size: 10px; font-weight: 700; cursor: pointer; }
+.state-refresh:disabled { opacity: .65; cursor: wait; }
+.state-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 20px; padding: 0 17px 14px; color: var(--fw-text-muted); font-size: 9px; }
+.state-summary b { color: var(--fw-text); font-size: 12px; margin-right: 4px; }
+.state-summary .state-updated { margin-left: auto; }
+.state-map-wrap { position: relative; }
+.state-map { height: 410px; width: 100%; background: var(--fw-surface-tint); }
+.state-map-legend { position: absolute; z-index: 500; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 7px 12px; max-width: calc(100% - 24px); border: 1px solid var(--fw-border-soft); border-radius: 8px; padding: 8px 10px; background: var(--fw-surface); color: var(--fw-text-secondary); box-shadow: var(--fw-shadow-sm); font-size: 8px; }
+.state-map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.state-map-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.state-loading, .state-error { margin: 0 17px 12px; padding: 10px; border-radius: 8px; background: var(--fw-surface-tint); color: var(--fw-text-secondary); font-size: 10px; }
+.state-error { color: #bd3e4a; }
+.state-error button { border: 0; color: var(--fw-brand); background: none; font-weight: 700; cursor: pointer; }
+.district-weather-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+.district-weather-card { min-width: 0; display: grid; gap: 8px; border: 1px solid var(--fw-border-soft); border-radius: 9px; padding: 10px; background: var(--fw-surface-raised); }
+.district-weather-card > div, .district-weather-card strong, .district-weather-card small { display: flex; align-items: center; gap: 5px; }
+.district-weather-card > div { justify-content: space-between; gap: 4px; }
+.district-weather-card > div b { overflow: hidden; color: var(--fw-text); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.district-risk { flex: none; border-radius: 999px; padding: 3px 5px; font-size: 7px; }
+.district-weather-card strong { color: var(--fw-text); font-size: 11px; }
+.district-weather-card strong svg, .district-weather-card small svg { color: var(--fw-brand); flex: none; }
+.district-weather-card small { flex-wrap: wrap; color: var(--fw-text-muted); font-size: 8px; }
+.state-disclaimer { margin: 0 17px 15px; color: var(--fw-text-muted); font-size: 8px; line-height: 1.5; }
+.dark .state-map .leaflet-popup-content-wrapper, .dark .state-map .leaflet-popup-tip { background: #172438; color: #eaf2fc; }
+.dark .state-map .leaflet-popup-content { color: #eaf2fc; }
+@media (max-width: 850px) { .district-weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .state-map { height: 330px; }.state-summary { gap: 8px 12px; }.state-summary .state-updated { margin-left: 0; width: 100%; }.district-weather-grid { grid-template-columns: 1fr 1fr; padding: 8px; gap: 6px; }.district-weather-card { padding: 8px; }.district-weather-card > div { align-items: flex-start; flex-direction: column; }.district-weather-card small { gap: 4px; } }
 .empty-checkpoints { min-height: 92px; display: grid; place-items: center; color: var(--fw-text-muted); font-size: 11px; text-align: center; padding: 20px; }
 .app-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--fw-text-muted); font-size: 9px; padding: 18px 2px 3px; }
 .app-footer i { font-style: normal; margin: 0 4px; }

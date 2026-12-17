@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { cacheStats } from './cache.js'
 import { compareRoutes, fetchWeather, getRoutes, sampleGeometry } from './services.js'
+import { telanganaLocations } from './telangana-locations.js'
 
 const app = express()
 const port = Number(process.env.PORT || 3000)
@@ -48,6 +49,14 @@ async function routeHandler(req, res, next) {
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'fogwatch-api', cache: cacheStats() }))
+app.get('/api/telangana/weather', async (_req, res, next) => {
+  try {
+    const locations = telanganaLocations.map(({ district, latitude, longitude }) => ({ district, latitude, longitude }))
+    const samples = await fetchWeather(locations, locations.map(() => new Date().toISOString()))
+    res.setHeader('Cache-Control', 'public, max-age=300')
+    res.json({ districts: samples, generatedAt: new Date().toISOString(), dataMode: 'live', dataSources: ['Open-Meteo forecast grid'] })
+  } catch (error) { next(error) }
+})
 app.post(['/api/routes', '/routes'], routeHandler)
 
 async function weatherHandler(req, res, next) {
@@ -82,7 +91,7 @@ async function demoHandler(_req, res, next) {
 }
 app.get(['/api/demo', '/demo'], demoHandler)
 
-app.use(['/api', '/routes', '/weather', '/compare', '/demo'], (req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API endpoint not found.' }, requestId: req.requestId }))
+app.use(['/api', '/routes', '/weather', '/compare', '/demo', '/telangana'], (req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API endpoint not found.' }, requestId: req.requestId }))
 app.use((error, req, res, _next) => {
   const status = error.statusCode || error.status || (error.response || error.request ? 502 : 500)
   const providerMessage = error.response?.data?.reason || error.response?.data?.message

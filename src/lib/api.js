@@ -10,3 +10,4 @@ export async function requestComparison(origin, destination) { return (await api
 export async function requestRoutes(origin, destination) { return (await api.post('/routes', { origin, destination })).data }
 export async function requestWeather(locations) { return (await api.post('/weather', { locations })).data }
 export async function requestDemo() { return (await api.get('/demo')).data }
+export async function requestTelanganaWeather() { return (await api.get('/telangana/weather')).data }

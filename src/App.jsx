@@ -12,6 +12,7 @@ import WeatherTimeline from './components/WeatherTimeline'
 import LoadingState from './components/LoadingState'
 import ErrorState from './components/ErrorState'
 import Footer from './components/Footer'
+import TelanganaWeather from './components/TelanganaWeather'
 import { useFogWatch } from './hooks/useFogWatch'
 import { formatComparison } from './lib/formatComparison'
 import './styles/app-components.css'
@@ -54,6 +55,7 @@ export default function App() {
     <main className="main"><div className="page-wrap"><Hero mode={mode} /><RouteSearch onCompare={(nextOrigin, nextDestination) => compare(nextOrigin, nextDestination)} loading={loading} from={origin} setFrom={value => { setCurrentLocation(null); setOrigin(value) }} to={destination} setTo={setDestination} onLocation={locate} /><ErrorState error={error} onRetry={() => compare(origin, destination)} />{loading && <LoadingState />}
       <div className="section-title"><div><span className="eyebrow">YOUR JOURNEY AT A GLANCE</span><h2>{comparison.origin?.name || `${origin} → ${destination}`}</h2></div><span className={`mode-stamp ${mode}`}><i />{mode === 'demo' ? 'DEMO MODE · SAVED WEATHER' : `LIVE FORECAST · ${comparison.generatedAt ? new Date(comparison.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Updated'}`}</span></div>
       <DashboardCards fastest={fastest} safest={safest} selected={selected} mode={mode} updatedAt={comparison.generatedAt} loading={loading} />
+      <TelanganaWeather dark={dark} />
       <section className="analysis-grid"><div className="panel map-panel"><div className="panel-heading"><div><span className="eyebrow">LIVE ROUTE ANALYSIS</span><h2>{comparison.origin?.name || origin} <ArrowRight size={18} /> {comparison.destination?.name || destination}</h2></div><span className="map-options">Interactive map · {routes.length} routes</span></div><div className="map-wrap"><MapPanel routes={routes} selected={selected?.id} onSelect={setSelectedId} origin={originPoint} currentLocation={currentLocation} dark={dark} /><div className="map-legend"><span><i className="legend-blue" />Fastest</span><span><i className="legend-green" />Lowest risk</span><span><i className="legend-risk" />Fog risk</span></div><span className="map-credit">© OpenStreetMap · CARTO</span></div><ComparisonPanel routes={routes} fastest={fastest} safest={safest} selectedId={selected?.id} onSelect={setSelectedId} /></div><div className="right-column"><RecommendationPanel recommendation={comparison.recommendation} route={safest} mode={mode} /><WeatherTimeline samples={selected?.samples || []} /></div></section>
       <WeatherCards samples={selected?.samples || []} />
       <Footer mode={mode} />
