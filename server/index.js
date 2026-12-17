@@ -98,4 +98,5 @@ app.use((req, res) => {
   return res.status(404).send('Not found')
 })
 
-app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(JSON.stringify({ level: 'info', event: 'server_started', port, host: process.env.HOST || '127.0.0.1' })))
+if (!process.env.AWS_LAMBDA_FUNCTION_NAME) app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(JSON.stringify({ level: 'info', event: 'server_started', port, host: process.env.HOST || '127.0.0.1' }))) 
+  export default app
