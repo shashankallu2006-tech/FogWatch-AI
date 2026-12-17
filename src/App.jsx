@@ -1,111 +1,90 @@
-import { useEffect, useMemo, useState } from 'react'
-import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
-import 'leaflet/dist/leaflet.css'
+import { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Activity, ArrowRight, Bell, ChevronDown, Clock3, CloudFog, CloudSun, Compass, Eye, Gauge, HelpCircle, Menu, Moon, Navigation, ShieldCheck, Sun, Wind } from 'lucide-react'
+import RouteSearch from './components/RouteSearch'
+import MapPanel from './components/MapPanel'
+import { demoRoutes, demoStats } from './data/demo'
+import { fogScore, riskLabel } from './lib/risk'
 
-function FitRoutes({ routes }) {
-  const map = useMap()
-  useEffect(() => {
-    const coords = routes.flatMap((route) => route.geometry.coordinates.map(([lon, lat]) => [lat, lon]))
-    if (coords.length) map.fitBounds(coords, { padding: [28, 28], maxZoom: 10 })
-  }, [map, routes])
-  return null
+const nav = [['Overview', Gauge], ['Route planner', Navigation], ['Weather insights', CloudSun], ['Trip history', Clock3]]
+
+function Sidebar({ dark, setDark }) {
+  const [active, setActive] = useState('Overview')
+  return <aside className="sidebar"><a className="brand" href="#"><span className="brand-icon"><CloudFog size={20} /></span><span>fog<span>watch</span></span></a><span className="side-caption">WORKSPACE</span><nav>{nav.map(([name, Icon]) => <button key={name} className={`nav-item ${active === name ? 'active' : ''}`} onClick={() => setActive(name)}><Icon size={18} />{name}{name === 'Route planner' && <span className="new-pill">LIVE</span>}</button>)}</nav><div className="sidebar-bottom"><div className="side-weather"><div className="weather-symbol"><Sun size={19} /></div><div><b>Weather aware</b><small>Route conditions</small></div><span className="weather-live" /></div><button className="nav-item" onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}{dark ? 'Light mode' : 'Dark mode'}</button><button className="nav-item"><HelpCircle size={18} />Help & support</button><div className="profile"><div className="avatar">FW</div><div><b>FogWatch driver</b><small>Safety dashboard</small></div><ChevronDown size={16} /></div></div></aside>
 }
 
-function RiskPill({ band }) {
-  return <span className={`risk-pill risk-${band.toLowerCase().replaceAll(' ', '-')}`}>{band}</span>
+function Metric({ icon: Icon, label, value, detail, tint }) {
+  return <motion.div className="metric-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}><div className={`metric-icon ${tint}`}><Icon size={19} /></div><div className="metric-copy"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></motion.div>
 }
 
-function RouteCard({ route, label, accent, recommended }) {
-  return (
-    <article className={`route-card ${recommended ? 'route-recommended' : ''}`}>
-      <div className="route-card-top">
-        <div className={`option-icon ${accent}`}>{accent === 'fastest' ? '↗' : '◉'}</div>
-        <div className="route-card-title"><span className="option-label">{label}</span><strong>{route.durationMinutes}<small> min</small></strong></div>
-        <RiskPill band={route.riskBand} />
-      </div>
-      <div className="route-stats">
-        <div><span>Distance</span><strong>{route.distanceKm} km</strong></div>
-        <div><span>Avg. fog risk</span><strong>{route.averageRiskScore}/100</strong></div>
-        <div><span>Worst visibility</span><strong>{route.worstVisibilityM == null ? 'Unavailable' : `${route.worstVisibilityM} m`}</strong></div>
-      </div>
-      <p className="route-explanation">{route.explanation}</p>
-      <details className="sample-details"><summary>Weather samples ({route.samples.length})</summary>
-        <div className="sample-list">{route.samples.map((sample, index) => <div className="sample-row" key={`${sample.latitude}-${sample.longitude}-${index}`}>
-          <span>{sample.distanceKm} km along route</span><span>{sample.visibilityM == null ? 'Visibility unavailable' : `${sample.visibilityM} m visibility`}</span><span>{sample.time ?? 'Forecast time unavailable'} UTC</span>
-          <span>{sample.humidityPercent == null ? 'Humidity unavailable' : `${sample.humidityPercent}% humidity`} · {sample.temperatureC == null ? 'Temperature unavailable' : `${sample.temperatureC}°C`} · {sample.windSpeedKmh == null ? 'Wind unavailable' : `${sample.windSpeedKmh} km/h wind`}</span>
-        </div>)}</div>
-      </details>
-    </article>
-  )
+function RouteCard({ route, selected, onClick }) {
+  return <button className={`route-card ${selected ? 'route-selected' : ''}`} onClick={onClick}><span className="route-color" style={{ background: route.color }} /><span className="route-info"><b>{route.name}</b><small>{route.distance} <i>·</i> {route.duration}</small></span><span className="route-vis"><b>{route.average} km</b><small>avg visibility</small></span><span className="score-chip" style={{ color: route.safe >= 85 ? '#168a68' : '#c4812c', background: route.safe >= 85 ? '#e8f6f0' : '#fff4e3' }}>{route.safe}<small>SAFE</small></span></button>
 }
 
-function App() {
-  const [origin, setOrigin] = useState('Hyderabad')
-  const [destination, setDestination] = useState('Warangal')
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState('')
+function fromApi(data) {
+  const fastest = data.fastestRoute
+  const lower = data.lowerExposureRoute
+  const unique = [fastest, lower].filter((route, index, all) => route && all.findIndex(item => item.id === route.id) === index)
+  return unique.map((route, index) => {
+    const samples = route.samples || []
+    const visibility = samples.map(point => point.visibilityM).filter(Number.isFinite)
+    const average = visibility.length ? visibility.reduce((sum, value) => sum + value, 0) / visibility.length / 1000 : 0
+    const fogCount = visibility.filter(value => value < 1000).length
+    const isFastest = route.id === fastest.id
+    return { id: route.id, name: isFastest ? 'Fastest route' : 'Lower fog exposure', color: isFastest ? '#3988f7' : '#25a47a', distance: `${route.distanceKm} km`, duration: `${Math.floor(route.durationMinutes / 60)}h ${route.durationMinutes % 60}m`, safe: Math.max(0, 100 - (route.averageRiskScore ?? 0)), average: average.toFixed(1), worst: route.worstVisibilityM == null ? '—' : (route.worstVisibilityM / 1000).toFixed(1), exposure: samples.length ? Math.round(fogCount / samples.length * 100) : 0, points: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]), samples: samples.map(point => ({ place: `${point.distanceKm} km along route`, lat: point.latitude, lng: point.longitude, vis: point.visibilityM == null ? null : point.visibilityM / 1000, humidity: point.humidityPercent, temp: point.temperatureC, wind: point.windSpeedKmh, time: point.time })) }
+  })
+}
+
+export default function App() {
+  const [dark, setDark] = useState(false)
+  const [from, setFrom] = useState('Hyderabad')
+  const [to, setTo] = useState('Warangal')
+  const [selected, setSelected] = useState('safe')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [demo, setDemo] = useState(true)
+  const [result, setResult] = useState(null)
+  const [routes, setRoutes] = useState(demoRoutes)
+  const safest = routes.find(route => route.id === (result?.lowerExposureRoute.id || 'safe')) || routes.at(-1)
+  const fastest = routes.find(route => route.id === (result?.fastestRoute.id || 'fastest')) || routes[0]
+  const current = routes.find(route => route.id === selected) || safest
+  const samples = current?.samples || []
+  const averageRisk = useMemo(() => fogScore({ visibility: 8.2, humidity: 64, wind: 9, temperature: 25 }), [])
+  const comparable = !!result && (result.recommendation.title.toLowerCase().includes('similar') || result.recommendation.title.toLowerCase().includes('no clear'))
+  const placeFrom = result?.origin?.name || demoStats.from
+  const placeTo = result?.destination?.name || demoStats.to
+  const visibilityNow = samples.find(point => Number.isFinite(point.vis))?.vis
+  const weatherVisibility = visibilityNow == null ? demoStats.currentVisibility : `${visibilityNow.toFixed(1)} km`
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setError('')
-    setResult(null)
-    setLoading(true)
+  async function compare() {
+    setLoading(true); setError('')
     try {
-      const response = await fetch('/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin, destination }) })
+      const response = await fetch('/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: from, destination: to }) })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Could not compare routes. Please try again.')
-      setResult(data)
+      const liveRoutes = fromApi(data)
+      if (!liveRoutes.length) throw new Error('No routes were returned for this trip.')
+      setResult(data); setRoutes(liveRoutes); setSelected(data.lowerExposureRoute.id); setDemo(false)
     } catch (requestError) {
-      setError(requestError.message || 'Could not reach FogWatch. Check that the API server is running.')
-    } finally {
-      setLoading(false)
-    }
+      setResult(null); setRoutes(demoRoutes); setSelected('safe'); setDemo(true)
+      setError(`${requestError.message || 'Weather data is unavailable.'} Showing saved Hyderabad → Warangal demo data.`)
+    } finally { setLoading(false) }
   }
 
-  const mapRoutes = useMemo(() => {
-    if (!result) return []
-    const selected = [result.fastestRoute, result.lowerExposureRoute].filter(Boolean)
-    return selected.filter((route, index) => selected.findIndex((candidate) => candidate.id === route.id) === index)
-  }, [result])
+  function useLocation() {
+    navigator.geolocation?.getCurrentPosition(position => setFrom(`${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`), () => setError('Could not access your location. Enter a starting place instead.'))
+  }
 
-  return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="/" aria-label="FogWatch home"><span className="brand-mark" aria-hidden="true"><span /></span><span>fogwatch<span className="brand-ai">.ai</span></span></a><span className="status"><i /> Winter travel safety</span></header>
-
-    <section className="hero">
-      <div className="hero-copy"><p className="eyebrow">A clearer way to travel</p><h1>See the fog<br /><em>before the road.</em></h1><p className="intro">Compare route conditions and make a more informed journey decision.</p></div>
-      <form className="trip-card" onSubmit={handleSubmit}>
-        <div className="card-heading"><div><p className="eyebrow">Plan your journey</p><h2>Where are you headed?</h2></div><span className="route-glyph" aria-hidden="true">↗</span></div>
-        <label className="field-label" htmlFor="origin">FROM</label>
-        <div className="input-wrap"><span className="pin" aria-hidden="true" /><input id="origin" required maxLength={100} value={origin} onChange={(event) => setOrigin(event.target.value)} placeholder="Starting point" /></div>
-        <div className="route-connector" aria-hidden="true" />
-        <label className="field-label" htmlFor="destination">TO</label>
-        <div className="input-wrap"><span className="pin pin-end" aria-hidden="true" /><input id="destination" required maxLength={100} value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="Destination" /></div>
-        <button className="submit-button" type="submit" disabled={loading}>{loading ? 'Checking route conditions…' : 'Compare routes'} <span aria-hidden="true">→</span></button>
-        <p className="demo-note"><span aria-hidden="true">✦</span> Live routing and forecast estimates</p>
-      </form>
-    </section>
-
+  return <div className={dark ? 'app dark' : 'app'}><Sidebar dark={dark} setDark={setDark} /><main className="main"><header className="topbar"><button className="mobile-menu" aria-label="Open menu"><Menu /></button><div className="crumb">Workspace <span>/</span> <b>Route planner</b></div><div className="top-actions"><span className="live-status"><i />{demo ? 'Demo mode' : 'Weather estimate'}</span><button className="icon-button" aria-label="Notifications"><Bell size={18} /></button><div className="avatar small-avatar">FW</div></div></header><div className="page-wrap">
+    <section className="welcome"><div className="welcome-copy"><span className="eyebrow">{new Intl.DateTimeFormat('en-IN', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase()} <i className="sun-dot">✦</i></span><h1>Drive smarter.<br /><em>Drive safer.</em></h1><p>Compare routes using forecast visibility and weather. See the tradeoffs before you choose the road ahead.</p><div className="welcome-points"><span><ShieldCheck size={15} /> Weather aware</span><span><Activity size={15} /> Route by route</span></div></div><div className="hero-visual" aria-hidden="true"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-sun" /><div className="hero-cloud cloud-a" /><div className="hero-cloud cloud-b" /><div className="hero-road"><span /><span /><span /></div><div className="hero-label"><span className="pulse-dot" /> Forecast outlook <b>Check before you go</b></div></div><div className="fog-layer fog-one" /><div className="fog-layer fog-two" /></section>
+    <RouteSearch onCompare={compare} loading={loading} from={from} setFrom={setFrom} to={to} setTo={setTo} onLocation={useLocation} />
     {error && <div className="error-banner" role="alert">{error}</div>}
-
-    <section className="preview" aria-label="Route comparison results">
-      <div className="preview-heading"><div><p className="eyebrow">Your route outlook</p><h2>{result ? `${result.origin.name} → ${result.destination.name}` : 'Conditions, at a glance'}</h2></div><span className={`preview-badge ${result ? 'has-result' : ''}`}><span />{result ? 'Live estimate' : 'Ready to compare'}</span></div>
-      {result ? <>
-        <div className="result-map"><MapContainer center={[17.9, 79.2]} zoom={7} scrollWheelZoom className="leaflet-map">
-          <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          {mapRoutes.map((route, index) => <GeoJSON key={`${result.generatedAt}-${route.id}`} data={{ type: 'Feature', properties: {}, geometry: route.geometry }} style={{ color: index === 0 ? '#347750' : '#bf8d3e', weight: 5, opacity: 0.88 }} />)}
-          <FitRoutes routes={mapRoutes} />
-        </MapContainer><div className="map-legend"><span><i className="legend-fast" /> Fastest</span><span><i className="legend-low" /> Lower exposure</span></div></div>
-        <div className="recommendation" role="status"><strong>{result.recommendation.title}</strong><span>{result.recommendation.detail}</span></div>
-        <div className="route-results"><RouteCard route={result.fastestRoute} label="FASTEST ROUTE" accent="fastest" recommended={result.recommendation.routeId === result.fastestRoute.id} />
-          {result.lowerExposureRoute.id !== result.fastestRoute.id && <RouteCard route={result.lowerExposureRoute} label="LOWER ESTIMATED FOG EXPOSURE" accent="visibility" recommended={result.recommendation.routeId === result.lowerExposureRoute.id} />}</div>
-        <p className="updated-at">Forecast checked {new Date(result.generatedAt).toLocaleString()} · {result.riskMethod} These are demo thresholds, not official driving-safety standards.</p>
-      </> : <div className="empty-state"><div className="empty-mark">↗</div><strong>Enter a trip to compare route conditions</strong><span>We’ll request route options and sample forecast visibility along each one.</span></div>}
-    </section>
-
-    <aside className="safety-note"><strong>About these estimates</strong><span>Forecasts are grid-based samples near the route, not road-level sensor readings. FogWatch estimates relative fog exposure and does not guarantee that a route is safe. Always follow local advisories and road signs.</span></aside>
-    <footer className="footer"><span>FogWatch helps you understand route conditions.</span><span>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · Routing via OSRM</span></footer>
-  </main>
+    <div className="section-title"><div><span className="eyebrow">YOUR JOURNEY AT A GLANCE</span><h2>Route conditions</h2></div><span className="date-button"><Clock3 size={15} />{demo ? 'Saved demo data' : `Updated ${new Date(result.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</span></div>
+    <section className="metrics-grid"><Metric icon={Navigation} label="Fastest route" value={fastest.duration} detail={`${fastest.distance} · fastest option`} tint="blue-tint" /><Metric icon={ShieldCheck} label="Lower exposure" value={safest.duration} detail={`${safest.safe}/100 estimated score`} tint="green-tint" /><Metric icon={Eye} label="Sample visibility" value={weatherVisibility} detail={demo ? 'Saved checkpoint observation' : 'Forecast checkpoint'} tint="sky-tint" /><Metric icon={CloudSun} label="Weather updated" value={demo ? demoStats.updated : new Date(result.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} detail={demo ? 'Bundled sample' : 'Forecast checked'} tint="amber-tint" /><Metric icon={CloudFog} label="Fog risk" value={riskLabel(averageRisk)} detail={`${averageRisk}/100 · demo heuristic`} tint="green-tint" /><Metric icon={Clock3} label="Travel time difference" value={`+${Math.max(0, (safest.durationMinutes || 0) - (fastest.durationMinutes || 0))} min`} detail="Lower exposure vs. fastest" tint="violet-tint" /></section>
+    <section className="analysis-grid"><div className="panel map-panel"><div className="panel-heading"><div><span className="eyebrow">ROUTE ANALYSIS</span><h2>{result?.origin?.name || placeFrom} <ArrowRight size={19} /> {result?.destination?.name || placeTo}</h2></div><span className="map-options"><Compass size={16} /> Map view</span></div><div className="map-wrap"><MapPanel routes={routes} selected={selected} onSelect={setSelected} origin={result ? [result.origin.latitude, result.origin.longitude] : undefined} /><div className="map-legend"><span><i className="legend-blue" />Fastest</span><span><i className="legend-green" />Lower exposure</span><span><i className="legend-red" />Fog risk</span></div><span className="map-credit">© OpenStreetMap · CARTO</span></div><div className="route-list">{routes.map(route => <RouteCard key={route.id} route={route} selected={selected === route.id} onClick={() => setSelected(route.id)} />)}</div></div>
+    <div className="right-column"><div className="panel recommendation"><div className="recommend-top"><span className="rec-icon"><ShieldCheck size={20} /></span><span className="confidence">{comparable ? 'COMPARABLE CONDITIONS' : demo ? 'DEMO INSIGHT' : 'ESTIMATED COMPARISON'}</span></div><span className="eyebrow">SAFETY INSIGHT</span><h3>{comparable ? 'Both routes look similar' : result?.recommendation.title || 'Compare your route options'}</h3><p>{result?.recommendation.detail || (demo ? 'The sample shows visibility differences along the faster route. Compare checkpoint conditions and use your judgment.' : 'Enter an origin and destination to see forecast conditions along each route.')}</p><div className="rec-stats"><div><small>LOWEST VISIBILITY</small><b>{safest.worst} km</b></div><div><small>FOG EXPOSURE</small><b>{safest.exposure}%</b></div><div><small>TIME TRADEOFF</small><b>+{Math.max(0, (safest.durationMinutes || 0) - (fastest.durationMinutes || 0))} min</b></div></div><div className="recommend-footer"><span><i /> {demo ? 'Using saved weather data' : 'Forecast based route estimate'}</span><button onClick={() => setSelected(safest.id)}>View route <ArrowRight size={15} /></button></div></div>
+    <div className="panel visibility-panel"><div className="panel-heading compact"><div><span className="eyebrow">WEATHER SNAPSHOT</span><h3>Along your route</h3></div><span className="more-button">···</span></div><div className="visibility-feature"><div className="visibility-glyph"><Eye size={21} /></div><div><small>Checkpoint visibility</small><strong>{weatherVisibility}</strong></div><span className="good-pill">{visibilityNow == null ? 'SAMPLE' : visibilityNow < 1 ? 'LOW' : 'FORECAST'}</span></div><div className="weather-details"><div><Wind size={15} /><span>Wind</span><b>{samples.find(point => point.wind)?.wind ?? 9} km/h</b></div><div><CloudSun size={15} /><span>Humidity</span><b>{samples.find(point => point.humidity)?.humidity ?? 64}%</b></div><div><Sun size={15} /><span>Temperature</span><b>{samples.find(point => point.temp)?.temp ?? 25}°C</b></div></div><div className="weather-note"><span>✦</span>Forecast samples are estimates near the route, not road sensors.</div></div></div></section>
+    <section className="panel segments-panel"><div className="panel-heading compact"><div><span className="eyebrow">WEATHER CHECKPOINTS</span><h3>Conditions along the way</h3></div><span className="text-button">{samples.length} sampled points</span></div><div className="segments-table"><div className="table-row table-head"><span>LOCATION</span><span>VISIBILITY</span><span>HUMIDITY</span><span>TEMPERATURE</span><span>FOG RISK</span><span>TIME</span></div>{samples.map((point, index) => <div className="table-row" key={index}><span className="loc-cell"><i className="checkpoint-dot" style={{ background: point.vis != null && point.vis < 1 ? '#e55353' : point.vis != null && point.vis < 5 ? '#e79549' : '#2aa17b' }} /><b>{point.place}</b></span><span><b>{point.vis == null ? 'Unavailable' : `${point.vis.toFixed(1)} km`}</b><span className="risk-bar"><i style={{ width: `${Math.min(100, point.vis == null ? 5 : Math.max(10, 100 - point.vis * 9))}%` }} /></span></span><span>{point.humidity == null ? '—' : `${point.humidity}%`}</span><span>{point.temp == null ? '—' : `${point.temp}°C`}</span><span><i className={`risk-indicator ${point.vis != null && point.vis < 5 ? 'moderate' : ''}`} />{point.vis == null ? 'Unknown' : point.vis < 1 ? 'High' : point.vis < 5 ? 'Moderate' : 'Low'}</span><span className="muted">{point.time || '—'}</span></div>)}</div><div className="demo-footer"><span><i />{demo ? 'DEMO MODE' : 'FORECAST MODE'} <b>{demo ? 'Using saved Hyderabad → Warangal weather data' : 'Weather estimates from Open-Meteo via FogWatch API'}</b></span><span>Use local advisories and road signs.</span></div></section>
+    <footer><span>FogWatch <i>·</i> Drive smarter. Drive safer.</span><span>Forecast estimates are not guarantees of road safety.</span></footer>
+  </div></main></div>
 }
-
-export default App

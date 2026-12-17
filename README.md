@@ -96,3 +96,7 @@ The setup script provides HTTP for the initial demo; add a domain and configure 
 OSRM's public routing server and Open-Meteo's free API are shared public services, not production SLAs. The app makes a small number of API requests per comparison. For a larger audience, use provider-approved plans or operate your own routing and weather services. OpenStreetMap tile usage is also subject to its tile usage policy; keep attribution visible.
 
 Fog exposure is an estimate from forecast grid data, not a road-level observation or a guarantee of safe conditions. Keep visible attribution for OpenStreetMap and Open-Meteo, and follow each provider's usage terms.
+
+## Dashboard redesign
+
+The route planner now presents route search, comparison, forecast checkpoints, and the interactive map in a responsive dashboard. It uses the existing `/api/compare` service for geocoding, OSRM alternatives, and Open-Meteo visibility samples. If that request fails, the interface returns to the bundled Hyderabad → Warangal demo observations and labels them as demo data. The scoring method remains an explicitly described visibility-based demo heuristic.
