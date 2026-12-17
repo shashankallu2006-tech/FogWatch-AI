@@ -35,7 +35,7 @@ function SampleLayer({ routes }) {
 
 export default function MapPanel({ routes, selected, onSelect, origin, currentLocation, dark }) {
   return <MapContainer center={origin || [17.68, 79.04]} zoom={8} scrollWheelZoom className="map" zoomControl>
-    <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · CARTO' url={`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`} />
+    <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · CARTO' url={`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png?key=YOUR_KEY`} />
     <FitRoutes routes={routes} />
     {routes.map(route => <Polyline key={route.id} positions={route.points} pathOptions={{ className: route.isFastest ? 'fastest-route-line' : 'lower-risk-route-line', color: route.color, weight: selected === route.id ? 6 : 4, opacity: selected === route.id ? .96 : .7, dashArray: route.isFastest ? '9 7' : undefined }} eventHandlers={{ click: () => onSelect(route.id) }}><Popup><strong>{route.name}</strong><br />{route.distance} · {route.duration}<br />Average visibility {route.averageVisibility == null ? 'Unavailable' : `${route.averageVisibility.toFixed(1)} km`}<br />Fog score {route.averageRiskScore ?? 'Unavailable'}/100 · {route.dangerPoints} high-risk points</Popup></Polyline>)}
     <SampleLayer routes={routes} />
