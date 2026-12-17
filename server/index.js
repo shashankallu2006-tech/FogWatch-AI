@@ -118,8 +118,9 @@ app.use((error, req, res, _next) => {
   res.status(status).json({ error: { code: error.code || 'UPSTREAM_ERROR', message, retryable: status >= 500 }, requestId: req.requestId })
 })
 
-app.use(express.static(distPath, { index: false, maxAge: '1h' }))
+if (!process.env.AWS_LAMBDA_FUNCTION_NAME) app.use(express.static(distPath, { index: false, maxAge: '1h' }))
 app.use((req, res) => {
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found.' }, requestId: req.requestId })
   if (req.method === 'GET' && !req.path.startsWith('/api/') && req.accepts('html')) return res.sendFile(path.join(distPath, 'index.html'))
   return res.status(404).send('Not found')
 })
