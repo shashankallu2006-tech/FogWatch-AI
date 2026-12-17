@@ -17,12 +17,13 @@ A traveler enters an origin and destination. FogWatch compares the fastest avail
 
 ## Phase 1 — Route and weather data slice
 
-**Status:** Initial Express endpoint implemented at `POST /api/compare`.
+**Status:** Express route, weather, comparison, demo, and health endpoints are implemented. OSRM alternatives use decoded polyline6 geometry, weather is batched at five-kilometer route samples, and every checkpoint receives a transparent weighted risk score.
 
 - Geocode city names with Open-Meteo.
-- Request up to two route alternatives and GeoJSON geometry from OSRM.
-- Sample points along each route and fetch forecast visibility and supporting weather fields.
-- Return distance, estimated duration, sampled conditions, risk bands, source names, and timestamps.
+- Request up to three route alternatives and polyline6 geometry from OSRM.
+- Decode the route geometry and sample locations at five-kilometer intervals.
+- Batch forecast visibility, humidity, temperature, wind, cloud cover, and weather code from Open-Meteo.
+- Return distance, duration, sampled conditions, route summaries, risk factors, danger segments, recommendation, sources, and timestamps.
 - Validate inputs, handle provider timeouts/errors, and return API errors.
 
 **Needs local verification:** Provider response shape, route alternatives availability, and runtime compatibility after `npm install`.
@@ -31,7 +32,7 @@ A traveler enters an origin and destination. FogWatch compares the fastest avail
 
 ## Phase 2 — Results experience
 
-**Status:** React form, Leaflet route map, route comparison cards, estimate caveat, and API error/loading states implemented.
+**Status:** Responsive React dashboard, Leaflet alternatives map, route selection, weather timeline and checkpoint cards, live/demo switch, risk recommendation, and error/loading states implemented.
 
 - Verify route drawing and comparison behavior with the live providers.
 - Refine mobile layout and visual details after the first run.

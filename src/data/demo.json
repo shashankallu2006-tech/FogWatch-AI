@@ -1,0 +1,34 @@
+{
+  "origin": { "name": "Hyderabad, Telangana, India", "latitude": 17.385, "longitude": 78.4867 },
+  "destination": { "name": "Warangal, Telangana, India", "latitude": 18.0, "longitude": 79.59 },
+  "generatedAt": "2026-12-17T04:00:00.000Z",
+  "dataMode": "demo",
+  "sampleIntervalKm": 5,
+  "dataSources": ["Bundled FogWatch demo fixtures"],
+  "routes": [
+    {
+      "id": "demo-fastest", "distanceMeters": 148000, "distanceKm": 148, "durationSeconds": 8640, "durationMinutes": 144, "averageVisibilityM": 4733, "worstVisibilityM": 1200, "averageRiskScore": 43, "riskLevel": "Moderate", "dangerPoints": 1, "dangerSegments": [{ "startKm": 74, "endKm": 74, "maxRisk": 59, "points": 1, "riskLevel": "High" }],
+      "geometry": { "type": "LineString", "coordinates": [[78.4867,17.385],[78.57,17.49],[78.68,17.61],[78.8,17.72],[78.95,17.82],[79.1,17.94],[79.27,18.02],[79.59,18.0]] },
+      "samples": [
+        { "longitude": 78.4867, "latitude": 17.385, "distanceKm": 0, "visibilityM": 8200, "humidityPercent": 64, "temperatureC": 25, "windSpeedKmh": 9, "cloudCover": 31, "weatherCode": 2, "time": "2026-12-17T04:18:00Z", "risk": { "score": 28, "riskLevel": "Moderate", "explanation": "Estimated moderate fog risk, with humidity and visibility contributing most.", "factors": ["visibility 8200 m", "humidity 64%"] } },
+        { "longitude": 79.16, "latitude": 17.73, "distanceKm": 74, "visibilityM": 1200, "humidityPercent": 88, "temperatureC": 19, "windSpeedKmh": 4, "cloudCover": 79, "weatherCode": 45, "time": "2026-12-17T05:04:00Z", "risk": { "score": 59, "riskLevel": "High", "explanation": "Estimated high fog risk, driven mainly by visibility and humidity.", "factors": ["visibility 1200 m", "humidity 88%"] } },
+        { "longitude": 79.52, "latitude": 17.98, "distanceKm": 148, "visibilityM": 4800, "humidityPercent": 72, "temperatureC": 21, "windSpeedKmh": 6, "cloudCover": 55, "weatherCode": 3, "time": "2026-12-17T06:51:00Z", "risk": { "score": 43, "riskLevel": "Moderate", "explanation": "Estimated moderate fog risk, with visibility and humidity contributing most.", "factors": ["visibility 4800 m", "humidity 72%"] } }
+      ]
+    },
+    {
+      "id": "demo-lower-risk", "distanceMeters": 161000, "distanceKm": 161, "durationSeconds": 10080, "durationMinutes": 168, "averageVisibilityM": 8300, "worstVisibilityM": 6400, "averageRiskScore": 25, "riskLevel": "Low", "dangerPoints": 0, "dangerSegments": [],
+      "geometry": { "type": "LineString", "coordinates": [[78.4867,17.385],[78.62,17.43],[78.79,17.51],[78.97,17.61],[79.13,17.72],[79.27,17.79],[79.39,17.87],[79.52,17.93],[79.59,18.0]] },
+      "samples": [
+        { "longitude": 78.4867, "latitude": 17.385, "distanceKm": 0, "visibilityM": 9800, "humidityPercent": 57, "temperatureC": 26, "windSpeedKmh": 11, "cloudCover": 18, "weatherCode": 1, "time": "2026-12-17T04:26:00Z", "risk": { "score": 17, "riskLevel": "Low", "explanation": "Estimated low fog risk. Visibility is good and humidity is moderate.", "factors": ["visibility 9800 m", "humidity 57%"] } },
+        { "longitude": 79.13, "latitude": 17.68, "distanceKm": 80, "visibilityM": 8700, "humidityPercent": 66, "temperatureC": 24, "windSpeedKmh": 8, "cloudCover": 22, "weatherCode": 1, "time": "2026-12-17T05:14:00Z", "risk": { "score": 25, "riskLevel": "Low", "explanation": "Estimated low fog risk, with humidity and visibility contributing most.", "factors": ["visibility 8700 m", "humidity 66%"] } },
+        { "longitude": 79.42, "latitude": 17.88, "distanceKm": 161, "visibilityM": 6400, "humidityPercent": 73, "temperatureC": 23, "windSpeedKmh": 7, "cloudCover": 33, "weatherCode": 2, "time": "2026-12-17T06:02:00Z", "risk": { "score": 32, "riskLevel": "Moderate", "explanation": "Estimated moderate fog risk based on forecast visibility and humidity.", "factors": ["visibility 6400 m", "humidity 73%"] } }
+      ]
+    }
+  ],
+  "recommendation": {
+    "routeId": "demo-lower-risk",
+    "title": "The lower-risk route has better forecast visibility.",
+    "detail": "This sample route keeps visibility above 6 km at the listed checkpoints. It adds about 24 minutes compared with the fastest option."
+  },
+  "riskMethod": "Bundled saved sample; it is not live. Risk uses visibility 55%, humidity 18%, wind 10%, cloud cover 9%, and temperature 8%, with Low 0–25, Moderate 26–50, High 51–75, Extreme 76–100. This is not an official driving-safety standard."
+}
