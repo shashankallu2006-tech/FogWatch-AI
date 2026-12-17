@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light;
+  --fw-canvas: #f3f7fc;
+  --fw-surface: #ffffff;
+  --fw-surface-raised: #fbfdff;
+  --fw-surface-tint: #eef5fb;
+  --fw-text: #172b45;
+  --fw-text-secondary: #60748a;
+  --fw-text-muted: #8a9aab;
+  --fw-brand: #3178e8;
+  --fw-brand-cyan: #46a9d6;
+  --fw-route-fastest: #3d83f6;
+  --fw-route-lower-risk: #20a77a;
+  --fw-risk-moderate: #dba42c;
+  --fw-risk-high: #e77e37;
+  --fw-risk-critical: #db4f59;
+  --fw-border: #dce6f0;
+  --fw-border-soft: #e8eef5;
+  --fw-shadow-sm: 0 3px 12px rgb(28 57 88 / 5%);
+  --fw-shadow-md: 0 12px 32px rgb(33 67 104 / 10%);
+  --fw-shadow-lg: 0 22px 56px rgb(20 45 75 / 14%);
+  --fw-radius-sm: 8px;
+  --fw-radius-md: 12px;
+  --fw-radius-lg: 16px;
+  --fw-radius-xl: 22px;
+  --fw-space-1: 4px;
+  --fw-space-2: 8px;
+  --fw-space-3: 12px;
+  --fw-space-4: 16px;
+  --fw-space-5: 20px;
+  --fw-space-6: 24px;
+  --fw-space-8: 32px;
+  --fw-space-10: 40px;
+  --fw-motion-fast: 160ms;
+  --fw-motion-base: 220ms;
+  --fw-motion-enter: 360ms;
+}
+
+.dark {
+  color-scheme: dark;
+  --fw-canvas: #0b1220;
+  --fw-surface: #111c2d;
+  --fw-surface-raised: #172438;
+  --fw-surface-tint: #1a2a3e;
+  --fw-text: #eaf2fc;
+  --fw-text-secondary: #a8b8ca;
+  --fw-text-muted: #7d91a8;
+  --fw-brand: #69a5ff;
+  --fw-brand-cyan: #63d5e0;
+  --fw-route-fastest: #67a4ff;
+  --fw-route-lower-risk: #4bd0a0;
+  --fw-risk-moderate: #f4c65e;
+  --fw-risk-high: #ff9c5c;
+  --fw-risk-critical: #ff7078;
+  --fw-border: #283950;
+  --fw-border-soft: #223249;
+  --fw-shadow-sm: 0 3px 14px rgb(0 0 0 / 16%);
+  --fw-shadow-md: 0 14px 34px rgb(0 0 0 / 24%);
+  --fw-shadow-lg: 0 24px 58px rgb(0 0 0 / 32%);
+}
