@@ -93,6 +93,7 @@
 .state-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 20px; padding: 0 17px 14px; color: var(--fw-text-muted); font-size: 9px; }
 .state-summary b { color: var(--fw-text); font-size: 12px; margin-right: 4px; }
 .state-summary .state-updated { margin-left: auto; }
+.state-pipeline { flex-basis: 100%; color: var(--fw-brand); font-size: 8px; font-weight: 700; letter-spacing: .2px; }
 .state-map-wrap { position: relative; }
 .state-map { height: 410px; width: 100%; background: var(--fw-surface-tint); }
 .state-map-legend { position: absolute; z-index: 500; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 7px 12px; max-width: calc(100% - 24px); border: 1px solid var(--fw-border-soft); border-radius: 8px; padding: 8px 10px; background: var(--fw-surface); color: var(--fw-text-secondary); box-shadow: var(--fw-shadow-sm); font-size: 8px; }

@@ -1,8 +1,11 @@
 # FogWatch AI
 
+
 FogWatch helps travelers compare route conditions and estimated fog exposure.
 
 See [PROJECT_PLAN.md](./PROJECT_PLAN.md) for the development and AWS deployment phases.
+
+For the manual S3 + API Gateway + Lambda + DynamoDB + EventBridge + SNS hackathon deployment and three-minute demo plan, see [AWS-MANUAL-DEPLOY.md](./AWS-MANUAL-DEPLOY.md).
 
 ## Run locally
 

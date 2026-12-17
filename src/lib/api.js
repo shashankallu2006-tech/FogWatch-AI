@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api', timeout: 90_000, headers: { 'Content-Type': 'application/json' } })
+const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const api = axios.create({ baseURL: `${apiBase}/api`, timeout: 90_000, headers: { 'Content-Type': 'application/json' } })
 api.interceptors.response.use(response => response, error => {
   const message = error.response?.data?.error?.message || error.response?.data?.error || error.message || 'FogWatch could not reach the service.'
   return Promise.reject(Object.assign(new Error(message), { status: error.response?.status, requestId: error.response?.data?.requestId }))

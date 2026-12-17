@@ -8,6 +8,13 @@ import { cacheStats } from './cache.js'
 import { compareRoutes, fetchWeather, getRoutes, sampleGeometry } from './services.js'
 import { telanganaLocations } from './telangana-locations.js'
 
+async function weatherTable() {
+  if (!process.env.WEATHER_TABLE) return null
+  const { DynamoDBClient } = await import('@aws-sdk/client-dynamodb')
+  const { DynamoDBDocumentClient } = await import('@aws-sdk/lib-dynamodb')
+  return DynamoDBDocumentClient.from(new DynamoDBClient({}))
+}
+
 const app = express()
 const port = Number(process.env.PORT || 3000)
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -51,10 +58,20 @@ async function routeHandler(req, res, next) {
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'fogwatch-api', cache: cacheStats() }))
 app.get('/api/telangana/weather', async (_req, res, next) => {
   try {
+    if (process.env.WEATHER_TABLE) {
+      const { GetCommand } = await import('@aws-sdk/lib-dynamodb')
+      const saved = await (await weatherTable()).send(new GetCommand({ TableName: process.env.WEATHER_TABLE, Key: { reportId: 'telangana-latest' } }))
+      if (saved.Item) { res.setHeader('Cache-Control', 'public, max-age=60'); return res.json(saved.Item.report) }
+    }
     const locations = telanganaLocations.map(({ district, latitude, longitude }) => ({ district, latitude, longitude }))
     const samples = await fetchWeather(locations, locations.map(() => new Date().toISOString()))
     res.setHeader('Cache-Control', 'public, max-age=300')
-    res.json({ districts: samples, generatedAt: new Date().toISOString(), dataMode: 'live', dataSources: ['Open-Meteo forecast grid'] })
+    const report = { districts: samples, generatedAt: new Date().toISOString(), dataMode: 'live', dataSources: ['Open-Meteo forecast grid'] }
+    if (process.env.WEATHER_TABLE) {
+      const { PutCommand } = await import('@aws-sdk/lib-dynamodb')
+      await (await weatherTable()).send(new PutCommand({ TableName: process.env.WEATHER_TABLE, Item: { reportId: 'telangana-latest', updatedAt: report.generatedAt, report } }))
+    }
+    res.json(report)
   } catch (error) { next(error) }
 })
 app.post(['/api/routes', '/routes'], routeHandler)
