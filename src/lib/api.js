@@ -12,3 +12,4 @@ export async function requestRoutes(origin, destination) { return (await api.pos
 export async function requestWeather(locations) { return (await api.post('/weather', { locations })).data }
 export async function requestDemo() { return (await api.get('/demo')).data }
 export async function requestTelanganaWeather() { return (await api.get('/telangana/weather')).data }
+export async function requestIndiaWeather() { return (await api.get('/india/weather')).data }

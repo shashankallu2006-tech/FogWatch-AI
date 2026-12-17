@@ -1,14 +1,16 @@
 # FogWatch hackathon demo: manual AWS deployment
 
-This is a student demo architecture, not a production alerting service. Use one AWS region for every resource. The public forecast points are the 33 district headquarters. Forecast data is model output, not road sensors.
+This is a student demo architecture, not a production alerting service. Use one AWS region for every resource. The national view has one forecast point near each of 28 state and 8 union territory capitals/administrative centres. Telangana has its separate 33-district view. Forecast data is model output, not road sensors.
 
 ## Architecture
 
-`Browser → S3 static website → API Gateway HTTP API → API Lambda → Open-Meteo`
+`Browser → S3 static website → API Gateway HTTP API → API Lambda → DynamoDB/Open-Meteo`
 
-`EventBridge (15 min) → refresh Lambda → DynamoDB latest report → SNS email alert`
+`EventBridge (15 min) → refresh Lambda → DynamoDB India + Telangana reports → SNS email alert`
 
 IAM roles grant each Lambda access only to its needed table/topic and CloudWatch logs. API reads the cached report; the refresh function updates it. If no cached report exists yet, the API fetches a report on demand.
+
+National endpoint: `GET /api/india/weather`. It returns `districts` as a shared response shape, where each entry represents a state/UT capital forecast point. Telangana endpoint remains `GET /api/telangana/weather`.
 
 ## 1. Create supporting resources
 
@@ -69,7 +71,7 @@ npm run build
 aws s3 sync dist/ s3://YOUR_BUCKET_NAME/
 ```
 
-3. Copy the S3 static website endpoint and add that exact origin in API Gateway CORS. Reload the website and click Refresh. The API-backed report should show all districts and the saved report timestamp.
+3. Copy the S3 static website endpoint and add that exact origin in API Gateway CORS. Reload the website and click Refresh. The national overview should show 36 capital-area forecasts; Telangana shows its 33 district forecasts.
 
 S3 website hosting uses HTTP and is for a temporary demo only. CloudFront account verification is not part of this deployment. Clean up by disabling the EventBridge schedule, deleting API/Lambdas, emptying and deleting the bucket, then deleting the table, topic/subscription, and custom IAM roles.
 

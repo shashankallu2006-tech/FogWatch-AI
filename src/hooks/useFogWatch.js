@@ -3,7 +3,7 @@ import demoFallback from '../data/demo.json'
 import { requestComparison, requestDemo } from '../lib/api'
 
 export function useFogWatch() {
-  const [mode, setMode] = useState('demo')
+  const [mode, setMode] = useState('live')
   const [origin, setOrigin] = useState('Hyderabad')
   const [destination, setDestination] = useState('Warangal')
   const [comparison, setComparison] = useState(demoFallback)
@@ -50,8 +50,8 @@ export function useFogWatch() {
   }, [origin, destination])
 
   useEffect(() => {
-    const sequence = ++requestSequence.current
-    requestDemo().then(saved => { if (sequence === requestSequence.current) setComparison(saved) }).catch(() => {})
+    requestSequence.current += 1
+    compare('Hyderabad', 'Warangal')
     return () => { requestSequence.current += 1 }
   }, [])
   return { mode, setMode, origin, setOrigin, destination, setDestination, comparison, loading, error, setError, compare, loadDemo }

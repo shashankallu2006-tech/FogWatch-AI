@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { cacheStats } from './cache.js'
 import { compareRoutes, fetchWeather, getRoutes, sampleGeometry } from './services.js'
 import { telanganaLocations } from './telangana-locations.js'
+import { indiaLocations } from './india-locations.js'
 
 async function weatherTable() {
   if (!process.env.WEATHER_TABLE) return null
@@ -74,6 +75,24 @@ app.get('/api/telangana/weather', async (_req, res, next) => {
     res.json(report)
   } catch (error) { next(error) }
 })
+app.get('/api/india/weather', async (_req, res, next) => {
+  try {
+    if (process.env.WEATHER_TABLE) {
+      const { GetCommand } = await import('@aws-sdk/lib-dynamodb')
+      const saved = await (await weatherTable()).send(new GetCommand({ TableName: process.env.WEATHER_TABLE, Key: { reportId: 'india-latest' } }))
+      if (saved.Item) { res.setHeader('Cache-Control', 'public, max-age=60'); return res.json(saved.Item.report) }
+    }
+    const locations = indiaLocations.map(({ state, location, latitude, longitude }) => ({ state, location, district: state, latitude, longitude }))
+    const samples = await fetchWeather(locations, locations.map(() => new Date().toISOString()))
+    const report = { districts: samples, generatedAt: new Date().toISOString(), dataMode: 'live', dataSources: ['Open-Meteo forecast grid'], coverage: 'State and union territory capital areas' }
+    if (process.env.WEATHER_TABLE) {
+      const { PutCommand } = await import('@aws-sdk/lib-dynamodb')
+      await (await weatherTable()).send(new PutCommand({ TableName: process.env.WEATHER_TABLE, Item: { reportId: 'india-latest', updatedAt: report.generatedAt, report } }))
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300')
+    res.json(report)
+  } catch (error) { next(error) }
+})
 app.post(['/api/routes', '/routes'], routeHandler)
 
 async function weatherHandler(req, res, next) {
@@ -108,7 +127,7 @@ async function demoHandler(_req, res, next) {
 }
 app.get(['/api/demo', '/demo'], demoHandler)
 
-app.use(['/api', '/routes', '/weather', '/compare', '/demo', '/telangana'], (req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API endpoint not found.' }, requestId: req.requestId }))
+app.use(['/api', '/routes', '/weather', '/compare', '/demo', '/telangana', '/india'], (req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API endpoint not found.' }, requestId: req.requestId }))
 app.use((error, req, res, _next) => {
   const status = error.statusCode || error.status || (error.response || error.request ? 502 : 500)
   const providerMessage = error.response?.data?.reason || error.response?.data?.message
