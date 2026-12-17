@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.pnpm-store/
+/work/
+/outputs/
+*.pem
+.env
+.env.*
+!.env.example
