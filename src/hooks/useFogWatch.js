@@ -25,9 +25,17 @@ export function useFogWatch() {
 
   const compare = useCallback(async (nextOrigin = origin, nextDestination = destination) => {
     const sequence = ++requestSequence.current
-    setOrigin(nextOrigin); setDestination(nextDestination); setError(null); setLoading(true)
+    const requestedOrigin = String(nextOrigin ?? '').trim()
+    const requestedDestination = String(nextDestination ?? '').trim()
+    setOrigin(requestedOrigin); setDestination(requestedDestination); setError(null)
+    if (!requestedOrigin || !requestedDestination || requestedOrigin.length > 100 || requestedDestination.length > 100) {
+      setLoading(false)
+      setError({ message: !requestedOrigin || !requestedDestination ? 'Enter both a starting point and destination.' : 'Each place must be no longer than 100 characters.' })
+      return null
+    }
+    setLoading(true)
     try {
-      const live = await requestComparison(nextOrigin, nextDestination)
+      const live = await requestComparison(requestedOrigin, requestedDestination)
       if (sequence !== requestSequence.current) return live
       setComparison(live); setMode('live')
       return live
